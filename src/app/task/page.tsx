@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import { Spacer, Skeleton, Spinner, Card } from "@nextui-org/react";
 import Loading from "@/components/Loading";
 import Swiper from "react-id-swiper";
-import 'swiper/swiper.css'
+import 'swiper/css'
 
 export default function Task() {
   const [pageLoading, setPageLoading] = useState(true);
