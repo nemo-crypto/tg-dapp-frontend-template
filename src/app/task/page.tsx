@@ -7,8 +7,11 @@ import { useSession } from "@/hooks/useSession";
 import { toast } from "react-toastify";
 import { Spacer, Skeleton, Spinner, Card } from "@nextui-org/react";
 import Loading from "@/components/Loading";
-import Swiper from "react-id-swiper";
-import 'swiper/swiper.css'
+import { A11y, Navigation, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 export default function Task() {
   const [pageLoading, setPageLoading] = useState(true);
@@ -20,22 +23,6 @@ export default function Task() {
       setPageLoading(false);
     }, 2000);
   }, []);
-
-  const params = {
-    slidesPerView: 3,
-    spaceBetween: 30,
-    slidesPerGroup: 3,
-    loop: true,
-    loopFillGroupWithBlank: true,
-    pagination: {
-      el: ".swiper-pagination",
-      clickable: true,
-    },
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-  };
 
   return (
     <main
@@ -50,12 +37,21 @@ export default function Task() {
       )}
       {!pageLoading && (
         <section className="flex flex-col justify-start items-center relative min-h-screen text-black bg-[#EFEFEF]/30">
-          <Swiper {...params}>
-            <div>Slide #1</div>
-            <div>Slide #2</div>
-            <div>Slide #3</div>
-            <div>Slide #4</div>
-            <div>Slide #5</div>
+          <Swiper
+            className="w-full"
+            modules={[A11y, Navigation, Pagination]}
+            slidesPerView={3}
+            slidesPerGroup={3}
+            spaceBetween={30}
+            loop
+            navigation
+            pagination={{ clickable: true }}
+          >
+            <SwiperSlide>Slide #1</SwiperSlide>
+            <SwiperSlide>Slide #2</SwiperSlide>
+            <SwiperSlide>Slide #3</SwiperSlide>
+            <SwiperSlide>Slide #4</SwiperSlide>
+            <SwiperSlide>Slide #5</SwiperSlide>
           </Swiper>
           <div className="flex">
             <Card className="w-[200px] space-y-5 p-4">
