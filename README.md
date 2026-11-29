@@ -27,7 +27,7 @@ Telegram Mini App frontend template with Next.js, React, TON Connect and Telegra
 
 ## 环境与运行
 
-包管理器声明为pnpm 9.7.0，使用仓库pnpm-lock.yaml。未声明Node engines，需要结合锁定的Next版本确认运行环境。
+CI 使用 Node.js 24 和 `package.json` 锁定的 pnpm 9.7.0。建议本地使用相同版本，并按 `pnpm-lock.yaml` 安装依赖。
 
 ```bash
 cp .env.example .env.local
@@ -49,7 +49,15 @@ pnpm start
 pnpm lint
 ```
 
-生产start依赖先完成build。当前没有独立测试脚本。
+生产环境启动前先运行 `pnpm build`。
+
+### 测试
+
+```bash
+pnpm test
+```
+
+测试覆盖 RPC 请求、代理校验、Token 刷新和调试控制台生命周期。提交 PR 后，GitHub Actions 的 [PR tests](.github/workflows/pr-tests.yml) 会使用锁文件安装依赖并执行同一套测试。
 
 ## 配置与真实业务依赖
 
