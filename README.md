@@ -4,9 +4,10 @@
 
 ## 第一次动手
 
-1. 先用普通浏览器打开本地页面，完成一个任务并检查积分记录，确认基础导航和状态。
-2. 按部署指南为 Bot 配置可访问的 HTTPS 地址，从 Telegram 点菜单按钮重新打开。确认首页从 **Browser preview** 切到 Telegram 环境。
-3. 如果站点可直接访问但 Telegram 内打不开，先检查 Bot 菜单 URL 和部署地址是否一致，再看 Telegram 脚本和服务端验证接口的响应。[部署到 Telegram](docs/deploy-telegram.md)
+1. 第一次在本地浏览器走完任务和积分记录，然后按部署指南设置 Bot 菜单。进入 Telegram 后核对平台标签，并在真实 Telegram 会话内验证服务端身份校验。
+2. 如果仅 Telegram 内打开失败，先比较 Bot 菜单 HTTPS 地址和部署 URL，再查看页面脚本与 `/api/telegram/verify` 请求。
+
+[部署到 Telegram](docs/deploy-telegram.md)
 
 ## 从零启动
 
