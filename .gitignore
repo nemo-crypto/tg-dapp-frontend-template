@@ -28,3 +28,9 @@ yarn-error.log*
 # yarn.lock
 .idea
 .vscode
+
+/.vercel
+.env
+.env.*
+!.env.example
+/certificates

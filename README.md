@@ -1,90 +1,41 @@
 # Telegram Mini App + TON 前端模板
 
-使用 Next.js 14.2.4、React、Telegram Apps SDK、Telegram UI、NextUI 与 TonConnect 的移动活动前端。页面包含首页、每日活动、游戏、历史、邀请、任务和排行榜。
+用 Next.js 16.5、React 19.3、Tailwind CSS 4 和 TON Connect 6 搭建 Telegram Mini App。第一次使用可以直接在浏览器里玩任务、签到、小游戏和排行榜。部署并绑定测试机器人后，可以在 Telegram 里验证身份、试原生控件、分享、请求授权和打开支付发票。
 
-<!-- BEGIN project-discovery -->
-## 项目定位与实践入口
+## 从零启动
 
-Telegram Mini App frontend template with Next.js, React, TON Connect and Telegram SDK. Telegram 小程序 / TON DApp 前端：钱包连接、任务、邀请与排行榜，需配套业务后端。
-
-适合从以下入口阅读实现与接入条件：
-
-- [宿主与主题集成](src/components/Root/Root.tsx)
-- [Telegram 会话](src/hooks/useSession.ts)
-- [钱包元数据](public/tonconnect-manifest.json)
-<!-- END project-discovery -->
-
-## 功能与目录
-
-| 模块 | 入口 | 说明 |
-|---|---|---|
-| 应用路由 | `src/app/` | 活动页面与共享布局 |
-| 宿主与主题 | [Root.tsx](src/components/Root/Root.tsx) | Telegram SDK、主题、视口及UI Provider |
-| 会话 | [useSession.ts](src/hooks/useSession.ts) | 读取Telegram启动数据、用户标识与邀请参数 |
-| 开发模拟 | [useTelegramMock.ts](src/hooks/useTelegramMock.ts) | 普通浏览器中的Telegram环境模拟 |
-| 业务请求 | `src/utils/fetch/` | 客户端请求、接口与会话适配 |
-| 钱包元数据 | [tonconnect-manifest.json](public/tonconnect-manifest.json) | 应用名称、图标与站点信息 |
-
-## 环境与运行
-
-CI 使用 Node.js 24 和 `package.json` 锁定的 pnpm 9.7.0。建议本地使用相同版本，并按 `pnpm-lock.yaml` 安装依赖。
+1. 安装 [Git](https://git-scm.com/downloads) 和 [Node.js 24 LTS](https://nodejs.org/en/download)。打开 macOS 的终端或 Windows PowerShell，运行 `git --version` 和 `node --version`。Node 版本应以 `v24.` 开头。
+2. 在终端逐行运行下面的命令。如果已安装 pnpm，先用 `pnpm --version` 检查是否为 `9.7.0`。
+3. 打开 [http://localhost:3000](http://localhost:3000)。首页显示 **Browser preview**。点 **Tasks** 完成一个任务，再点 **Points history** 查看积分记录。
 
 ```bash
-cp .env.example .env.local
+npm install -g pnpm@9.7.0
+git clone https://github.com/nemo-crypto/tg-dapp-frontend-template.git
+cd tg-dapp-frontend-template
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-默认开发端口3000。需要HTTPS开发模式时：
+本地预览可以直接启动。需要加配置时，在终端运行 `cp .env.example .env.local`。Windows PowerShell 用 `Copy-Item .env.example .env.local`。在编辑器打开 `.env.local` 修改配置，然后重启开发服务。按 Ctrl+C 停止服务。
 
-```bash
-pnpm dev:https
-```
+## 接下来做什么
 
-HTTPS开发涉及本机证书环境，不能替代Telegram内真实启动参数验证。
+| 目标 | 入口 |
+| --- | --- |
+| 把项目部署到 Vercel，再在 Telegram 里打开 | [从零部署与 BotFather 配置](docs/deploy-telegram.md) |
+| 逐项体验功能并复现 Demo | [Demo 操作手册](docs/demos.md) |
+| 给自己的项目接后端、Telegram Stars 或 TON | [业务与钱包接入](docs/integration.md) |
 
-```bash
-pnpm build
-pnpm start
-pnpm lint
-```
+## 开发命令
 
-生产环境启动前先运行 `pnpm build`。
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm dev` | 启动本地开发 |
+| `pnpm lint` | 检查代码 |
+| `pnpm typecheck` | 生成路由类型并检查 TypeScript |
+| `pnpm test` | 测试代理、刷新、调试控制台和 Telegram 身份验证 |
+| `pnpm build` | 生成生产构建 |
+| `pnpm start` | 预览生产构建 |
+| `pnpm bot:demo` | 用测试机器人生成聊天按钮、预制分享消息和群组选取请求 |
 
-### 测试
-
-```bash
-pnpm test
-```
-
-测试覆盖 RPC 请求、代理校验、Token 刷新和调试控制台生命周期。提交 PR 后，GitHub Actions 的 [PR tests](.github/workflows/pr-tests.yml) 会使用锁文件安装依赖并执行同一套测试。
-
-## 配置与真实业务依赖
-
-[next.config.mjs](next.config.mjs) 将BUILD_ENV默认设置为test，真实地址和请求逻辑位于 `src/utils/fetch/`。首页包含登录与Token刷新相关逻辑，需要配套业务接口；本目录没有提供完整的登录和活动服务端。
-
-本地Telegram mock只便于页面开发，不是服务端可接受的身份验证依据。真实接入需由后端核实Telegram原始启动数据，再管理业务会话。
-
-部署时核对TonConnect manifest中的站点和图标、钱包网络、机器人Mini App入口及后端地址。Next配置使用 `@svgr/webpack`，但当前package.json未直接声明该依赖，构建环境需要先解决此配置与依赖缺口。
-
-## 环境模板与Telegram运行模式
-
-远程更新提供了 [.env.example](.env.example)，本地复制为.env.local后按实际业务配置；.env.local由Git忽略。
-
-| 变量 | 作用 |
-|---|---|
-| NEXT_PUBLIC_API_URL | Next.js API代理使用的业务后端地址 |
-| NEXT_PUBLIC_AES_KEY | 客户端encrypt辅助方法所需的十六进制参数 |
-| NEXT_PUBLIC_SIG_KEY | 客户端signParams辅助方法使用的签名后缀 |
-| NEXT_PUBLIC_TMA_URL | 邀请分享的Telegram Mini App入口 |
-| NEXT_PUBLIC_SHARE_MSG | Telegram分享文案 |
-
-这些NEXT_PUBLIC变量会进入浏览器代码，不能作为仅服务端可见的秘密；修改客户端构建期变量后需重新构建，取值应与后端和Mini App配置匹配。
-
-开发模式启用Telegram mock以便普通浏览器预览，但不会提供可用业务后端。生产build/start不启用该mock，需要在Telegram中携带有效启动参数访问；直接从普通浏览器打开生产包可能在SDK初始化阶段失败。Telegram内验证还需配置客户端可访问的部署地址。
-
-## 开发与验收
-
-页面放在App Router中，公共界面放components，宿主交互封装在hooks和Root。验收分别覆盖浏览器开发模拟、Telegram真实客户端、业务登录、钱包连接、路由和错误状态。
-
-本轮只做源码和配置核对，未安装依赖、连接机器人、验证远端后端或发起链上交易。原README所列动画、日期与轮播依赖仍可从package.json追踪，实际接入以代码为准。
+页面在 `src/app/`。入口和 Telegram 脚本加载在 [Root.tsx](src/components/Root/Root.tsx)，可交互示例在 [Telegram API Demo](src/app/telegram/page.tsx)，服务端身份验证在 [验证接口](src/app/api/telegram/verify/route.ts)。站点、邀请链接和机器人配置见 [.env.example](.env.example)。

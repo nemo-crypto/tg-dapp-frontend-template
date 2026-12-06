@@ -89,7 +89,7 @@ function catchError(e: any) {
   } as ClientResponse
 }
 const toUrl = (path: string) => {
-  return `${process.env.NEXT_PUBLIC_API_URL}`
+  return process.env.TELEGRAM_BACKEND_URL || `${process.env.NEXT_PUBLIC_API_URL}`
 }
 
 export default fetcher

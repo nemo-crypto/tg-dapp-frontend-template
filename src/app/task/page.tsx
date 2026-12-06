@@ -1,117 +1,31 @@
 "use client";
+
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { formatNumber } from "@/utils/tools";
-import fetcher from "@/utils/fetch/client/fetcher";
-import { useSession } from "@/hooks/useSession";
-import { toast } from "react-toastify";
-import { Spacer, Skeleton, Spinner, Card } from "@nextui-org/react";
-import Loading from "@/components/Loading";
-import { A11y, Navigation, Pagination } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
+import { DemoButton, DemoPage, Panel } from "@/components/Demo/Demo";
+import { readActivity, recordActivity, type Activity } from "@/lib/activity";
 
-export default function Task() {
-  const [pageLoading, setPageLoading] = useState(true);
-  const session = useSession();
+const tasks = [
+  { id: "profile", title: "Review the onboarding checklist", points: 10 },
+  { id: "guide", title: "Try an activity demo", points: 20 },
+  { id: "feedback", title: "Write one improvement idea", points: 25 },
+];
 
-  useEffect(() => {
-    setPageLoading(true);
-    setTimeout(function () {
-      setPageLoading(false);
-    }, 2000);
-  }, []);
+export default function Tasks() {
+  const [records, setRecords] = useState<Activity[]>([]);
+  useEffect(() => setRecords(readActivity()), []);
 
   return (
-    <main
-      className={
-        "max-w-lg min-h-screen mx-auto bg-bg bg-cover bg-top bg-no-repeat"
-      }
-    >
-      {pageLoading && (
-        <div className="flex items-center justify-center h-screen">
-          <Spinner className="text-center" label="Loading..." color="warning" />
-        </div>
-      )}
-      {!pageLoading && (
-        <section className="flex flex-col justify-start items-center relative min-h-screen text-black bg-[#EFEFEF]/30">
-          <Swiper
-            className="w-full"
-            modules={[A11y, Navigation, Pagination]}
-            slidesPerView={3}
-            slidesPerGroup={3}
-            spaceBetween={30}
-            loop
-            navigation
-            pagination={{ clickable: true }}
-          >
-            <SwiperSlide>Slide #1</SwiperSlide>
-            <SwiperSlide>Slide #2</SwiperSlide>
-            <SwiperSlide>Slide #3</SwiperSlide>
-            <SwiperSlide>Slide #4</SwiperSlide>
-            <SwiperSlide>Slide #5</SwiperSlide>
-          </Swiper>
-          <div className="flex">
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-            <Spacer x={4} />
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-          </div>
-          <div className="flex mt-5">
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-            <Spacer x={4} />
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-          </div>
-          <div className="flex mt-5">
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-            <Spacer x={4} />
-            <Card className="w-[200px] space-y-5 p-4">
-              <div className="h-24 rounded-lg bg-default-300"></div>
-              <div className="space-y-3">
-                <div className="h-3 w-3/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-4/5 rounded-lg bg-default-200"></div>
-                <div className="h-3 w-2/5 rounded-lg bg-default-300"></div>
-              </div>
-            </Card>
-          </div>
-        </section>
-      )}
-    </main>
+    <DemoPage title="Tasks">
+      <p>Complete sample tasks to see one-time rewards in your local points history.</p>
+      {tasks.map(task => {
+        const done = records.some(record => record.id === task.id);
+        return <Panel key={task.id} title={task.title}>
+          <p>{task.points} points</p>
+          <DemoButton disabled={done} onClick={() => setRecords(recordActivity(task.id, task.title, task.points))}>
+            {done ? "Completed" : "Mark complete"}
+          </DemoButton>
+        </Panel>;
+      })}
+    </DemoPage>
   );
 }

@@ -1,139 +1,62 @@
-"use client"
-import { Key, useEffect, useState } from "react"
-import Image from "next/image"
-import pointSPng from "@/app/_assets/icons/point-s.png"
-import noDataPng from "@/app/_assets/images/no-data.png"
-import fetcher from "@/utils/fetch/client/fetcher"
-import { useSession } from "@/hooks/useSession"
-import { formatNumber, convertTimestampToLocal } from "@/utils/tools"
-import InfiniteScroll from "react-infinite-scroll-component"
+"use client";
 
-import Link from "next/link"
+import { useEffect, useState } from "react";
+import { DemoButton, DemoPage, Panel } from "@/components/Demo/Demo";
+import { useSession } from "@/hooks/useSession";
+import { readActivity, type Activity } from "@/lib/activity";
+import fetcher from "@/utils/fetch/client/fetcher";
 
-import leftPng from "@/app/_assets/icons/left.png"
-import { toast } from "react-toastify"
-import Loading from "@/components/Loading"
+type RemoteRecord = { recordCodeMsg: string; changePoints: number };
 
 export default function History() {
-  const [pageLoading, setPageLoading] = useState(true)
-  const session = useSession()
-  const [pageNum, setPageNum] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [history, setHistory] = useState<any>(null)
-  const [hasMore, setHasMore] = useState(false)
+  const { initDataRaw, tgId } = useSession();
+  const [local, setLocal] = useState<Activity[]>([]);
+  const [remote, setRemote] = useState<RemoteRecord[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    init(pageNum, pageSize)
-  }, [pageNum])
+  useEffect(() => setLocal(readActivity()), []);
 
-  const init = async (pageNum: number, pageSize: number) => {
-    const res = await fetcher.post(
-      "point_getList",
-      { pageNum, pageSize },
-      session?.initDataRaw,
-    )
-    if (res.status == 200) {
-      let data = res.json.result
-      if (data.success) {
-        let dataList = data.data.dataList
-        if (pageNum > 1) {
-          dataList = [...history.dataList, ...data.data.dataList]
-          setHistory({
-            ...history,
-            pageNum,
-            dataList: dataList,
-          })
-        } else {
-          setHistory(data.data)
-        }
-        if (dataList.length >= data.data.totalCount) {
-          setHasMore(false)
-        } else {
-          setHasMore(true)
-        }
-      } else {
-        if (data.code == 10102) {
-          toast.error("Login timed out, please re-enter.")
-        } else {
-          toast.error(data.msg)
-        }
-      }
+  async function loadHistory() {
+    if (!initDataRaw || busy) return;
+    if (localStorage.getItem("tgId") !== String(tgId) || !localStorage.getItem("token")) {
+      setMessage("Open the demo catalog to start the backend session, then try again.");
+      return;
     }
-    setPageLoading(false)
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetcher.post("point_getList", { pageNum: page, pageSize: 10 }, initDataRaw);
+      const result = response.json?.result;
+      if (response.status !== 200 || !result?.success || !Array.isArray(result.data?.dataList)) {
+        setMessage("Could not load the points history. Try again.");
+        return;
+      }
+      const records = [...remote, ...result.data.dataList];
+      setRemote(records);
+      setHasMore(result.data.dataList.length > 0 && records.length < result.data.totalCount);
+      setPage(page + 1);
+    } catch {
+      setMessage("The backend is unavailable.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  {
-    return pageLoading ? (
-      <Loading />
-    ) : (
-      <main className={"max-w-lg min-h-screen mx-auto text-black bg-white"}>
-        <section className="flex flex-row justify-between items-center bg-white">
-          <div className=" text-center relative w-full h-12">
-            <Link href={"/"} className="block absolute left-0 top-0 h-12 w-12">
-              <Image src={leftPng} alt="left" className="w-6 h-6 m-3" />
-            </Link>
-            <h1 className="h-12 leading-[3rem]">Points Record</h1>
-          </div>
-        </section>
-        <section>
-          <div className="flex flex-col pb-32 bg-white">
-            {/* list scroll */}
-            <div className="flex flex-col overflow-y-scroll">
-              {history ? (
-                <InfiniteScroll
-                  dataLength={history.dataList.length}
-                  next={() => {
-                    setPageNum((prevPage) => prevPage + 1)
-                  }}
-                  hasMore={hasMore}
-                  loader={<h4>Loading...</h4>}
-                  endMessage={""}
-                  scrollableTarget="scrollableDiv"
-                >
-                  {history.dataList.map(
-                    (list: any, i: Key | null | undefined) => (
-                      <div
-                        key={i}
-                        className="flex flex-row justify-between items-center p-4 border-b border-[#E9EBF1]"
-                      >
-                        <div className="flex flex-col items-start gap-2">
-                          <div className=" text-sm text-[#6F7282]">
-                            {list.recordCodeMsg}
-                          </div>
-                          <div className="flex flex-row gap-1 justify-center items-center">
-                            <Image
-                              src={pointSPng}
-                              alt="point"
-                              className=" w-4 h-4"
-                            />
-                            <b>x {formatNumber(list.changePoints)}</b>
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2 min-w-36">
-                          <div className="text-sm text-[#6F7282]">Date</div>
-                          <div className="text-[#6F7282]">
-                            {convertTimestampToLocal(list.createTime)}
-                          </div>
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </InfiniteScroll>
-              ) : (
-                <div className="flex flex-col justify-center items-center h-[80vh] px-4 gap-4">
-                  <Image src={noDataPng} alt="no data" className=" w-40" />
-                  <span className="text-xl font-bold">
-                    There‘s nothing here yet
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-        <div className="text-center text-sm text-[#6F7282] fixed bottom-[60px] left-0 w-full bg-white py-1">
-          Only show the latest 100 records
-        </div>
-      </main>
-    )
-  }
+  return (
+    <DemoPage title="Points history">
+      <Panel title="This browser">
+        {local.length ? <ul>{local.map(item => <li key={item.id}>{item.title} · +{item.points} points</li>)}</ul> :
+          <p>Complete a task, check in or play a round to create your first record.</p>}
+      </Panel>
+      {initDataRaw && process.env.NEXT_PUBLIC_LEGACY_RPC === "1" && <Panel title="Backend points">
+        {remote.length > 0 && <ul>{remote.map((item, index) => <li key={index}>{item.recordCodeMsg} · {item.changePoints}</li>)}</ul>}
+        {hasMore && <DemoButton disabled={busy} onClick={loadHistory}>{busy ? "Loading…" : "Load records"}</DemoButton>}
+        {!hasMore && <p>{remote.length ? "All records loaded." : "No records yet."}</p>}
+        <p role="status">{message}</p>
+      </Panel>}
+    </DemoPage>
+  );
 }

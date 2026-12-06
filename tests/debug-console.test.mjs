@@ -9,19 +9,25 @@ function mount(debug, load) {
   const effects = [];
   const jsx = (Component, props) => typeof Component === 'function' ? Component(props) : null;
   const provider = ({ children }) => children;
-  const react = { useEffect: fn => effects.push(fn), useMemo: fn => fn() };
-  const telegram = { useLaunchParams: () => ({ startParam: debug ? 'debug' : undefined, platform: 'ios' }), useMiniApp: () => ({}), useThemeParams: () => ({}), useViewport: () => undefined, bindMiniAppCSSVars: () => {}, bindThemeParamsCSSVars: () => {}, SDKProvider: provider };
+  const react = { useEffect: fn => effects.push(fn), useState: value => [value, () => {}] };
   const modules = {
-    react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@telegram-apps/sdk-react': telegram,
-    '@nextui-org/react': { NextUIProvider: provider }, '@tonconnect/ui-react': { TonConnectUIProvider: provider },
-    '@telegram-apps/telegram-ui': { AppRoot: provider }, '@/components/ErrorBoundary': { ErrorBoundary: provider },
-    '@/hooks/useDidMount': { useDidMount: () => true },
+    react, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@tonconnect/ui-react': { TonConnectUIProvider: provider },
+    '@/hooks/useSession': { TelegramSessionContext: { Provider: provider } },
   };
   // Keep dynamic imports controlled so late imports and failures can be exercised.
   const code = ts.transpileModule(source.replaceAll('import("eruda")', '__loadEruda()'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 } }).outputText;
   const exports = {};
-  vm.runInNewContext(code, { URL, exports, require: id => modules[id] || {}, process: { env: { NODE_ENV: 'production' } }, window: { location: { href: 'https://example.invalid/' } }, __loadEruda: load, console });
-  exports.Root({ children: null });
+  const webApp = {
+    platform: 'ios', initDataUnsafe: { start_param: debug ? 'debug' : undefined },
+    ready() {}, onEvent() {}, offEvent() {},
+  };
+  vm.runInNewContext(code, {
+    URL, exports, require: id => modules[id] || {}, process: { env: { NODE_ENV: 'development' } },
+    window: { location: { origin: 'https://example.invalid' }, Telegram: { WebApp: webApp } },
+    __loadEruda: load, console,
+  });
+  exports.RootInner({ children: null });
   const cleanups = effects.map(fn => fn());
   return () => cleanups.forEach(fn => typeof fn === 'function' && fn());
 }
