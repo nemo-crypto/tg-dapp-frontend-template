@@ -2,6 +2,12 @@
 
 用 Next.js 16.5、React 19.3、Tailwind CSS 4 和 TON Connect 6 搭建 Telegram Mini App。第一次使用可以直接在浏览器里玩任务、签到、小游戏和排行榜。部署并绑定测试机器人后，可以在 Telegram 里验证身份、试原生控件、分享、请求授权和打开支付发票。
 
+## 第一次动手
+
+1. 先用普通浏览器打开本地页面，完成一个任务并检查积分记录，确认基础导航和状态。
+2. 按部署指南为 Bot 配置可访问的 HTTPS 地址，从 Telegram 点菜单按钮重新打开。确认首页从 **Browser preview** 切到 Telegram 环境。
+3. 如果站点可直接访问但 Telegram 内打不开，先检查 Bot 菜单 URL 和部署地址是否一致，再看 Telegram 脚本和服务端验证接口的响应。[部署到 Telegram](docs/deploy-telegram.md)
+
 ## 从零启动
 
 1. 安装 [Git](https://git-scm.com/downloads) 和 [Node.js 24 LTS](https://nodejs.org/en/download)。打开 macOS 的终端或 Windows PowerShell，运行 `git --version` 和 `node --version`。Node 版本应以 `v24.` 开头。
