@@ -9,6 +9,12 @@
 
 [部署到 Telegram](docs/deploy-telegram.md)
 
+### 对照本地预览和 Telegram 会话
+
+先从普通浏览器打开 `/telegram` 并记录首页的平台标签，再从自己的 Bot 菜单打开部署后的首页，并进入 Telegram API Demo。对比 Telegram 能力与服务端验证结果。
+
+普通浏览器会显示 `Browser preview`。`pnpm test` 中的身份验证用例可帮助核对服务端判定条件。 [查看相关代码或说明](tests/telegram-verify.test.mjs)
+
 ## 从零启动
 
 1. 安装 [Git](https://git-scm.com/downloads) 和 [Node.js 24 LTS](https://nodejs.org/en/download)。打开 macOS 的终端或 Windows PowerShell，运行 `git --version` 和 `node --version`。Node 版本应以 `v24.` 开头。
